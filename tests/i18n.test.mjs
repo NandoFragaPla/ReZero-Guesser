@@ -9,14 +9,14 @@ describe("idioma", () => {
     setLang("pt");
     assert.equal(getLang(), "pt");
     assert.equal(t("colGender"), "Gênero");
-    assert.equal(format("count", { n: 3 }), "Quantidade de personagens carregados: 3");
+    assert.equal(format("count", { n: 3 }), "3 personagens carregados");
     assert.equal(cd.translateHint("Brown", "hair"), "Castanho");
     assert.equal(cd.translateHint("Episode 5", "debut"), "Episódio 5");
     assert.equal(cd.translateAffiliation("Witch Cult"), "Culto da Bruxa");
 
     setLang("en");
     assert.equal(t("colGender"), "Gender");
-    assert.equal(format("count", { n: 3 }), "Characters loaded: 3");
+    assert.equal(format("count", { n: 3 }), "3 characters loaded");
     assert.equal(cd.translateHint("Brown", "hair"), "Brown");
     assert.equal(cd.translateHint("Episode 5", "debut"), "Episode 5");
     assert.equal(cd.translateAffiliation("Witch Cult"), "Witch Cult");

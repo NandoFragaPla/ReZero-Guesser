@@ -3,12 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Re:Zero - Guesser</title>
+    <link rel="preconnect" href="https://rezero.fandom.com" crossorigin>
+    <link rel="preconnect" href="https://static.wikia.nocookie.net">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+    <link rel="preload" href="img/season4-arc6.webp" as="image" type="image/webp">
+    <!-- Baixa os módulos em paralelo em vez de descobrir um import de cada vez -->
+    <link rel="modulepreload" href="javascript/options_logic.js">
+    <link rel="modulepreload" href="javascript/character_data.js">
+    <link rel="modulepreload" href="javascript/i18n.js">
+    <link rel="modulepreload" href="javascript/storage.js">
+    <link rel="modulepreload" href="javascript/picker.js">
+    <link rel="modulepreload" href="javascript/effects.js">
+    <link rel="modulepreload" href="javascript/memory_logic.js">
+    <link rel="modulepreload" href="javascript/memory_game.js">
+    <link rel="modulepreload" href="javascript/reveal_game.js">
+    <link rel="modulepreload" href="javascript/tarot_cards.js">
+    <link rel="modulepreload" href="javascript/anime_spoilers.js">
+    <link rel="modulepreload" href="javascript/video_hub.js">
+    <link rel="modulepreload" href="javascript/character_afiliation_data.js">
+    <link rel="modulepreload" href="javascript/character_gender_data.js">
+    <link rel="modulepreload" href="javascript/character_race_data.js">
+    <link rel="modulepreload" href="javascript/character_status_data.js">
     <link rel="stylesheet" type="text/css" href="css/style.css">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <title>Re:Zero - Guesser</title>
     <link rel="icon" type="image/png" href="img/puck-loading.png">
 </head>
 <body class="custom-body">
+    <div class="sky" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
     <div class="mode-switch" role="tablist" aria-label="Modo">
         <button type="button" class="mode-btn" data-mode="anime" data-i18n="animeMode">Anime Only Mode</button>
         <button type="button" class="mode-btn" data-mode="complete" data-i18n="completeMode">Complete Mode</button>
@@ -33,97 +61,170 @@
             </svg>
         </button>
     </div>
+
     <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
         <div class="loading-puck">
-            <img src="img/puck-loading.png" alt="">
+            <img src="img/puck-loading.webp" alt="" width="220" height="220">
             <span>Loading</span>
+            <div class="loading-dots"><i></i><i></i><i></i></div>
         </div>
     </div>
+
     <div class="container mx-auto header-container">
-        <img src="img/rezerodle_title.png" alt="Re:Zero Guesser">
+        <img class="title-logo" src="img/rezerodle_title.png" alt="Re:Zero Guesser">
     </div>
+
+    <nav class="game-tabs" role="tablist" aria-label="Modos de jogo">
+        <button type="button" class="game-tab" role="tab" data-game="classic"><span class="tab-icon" aria-hidden="true">◆</span><span data-i18n="tabClassic">Clássico</span></button>
+        <button type="button" class="game-tab" role="tab" data-game="reveal"><span class="tab-icon" aria-hidden="true">◐</span><span data-i18n="tabReveal">Revelação</span></button>
+        <button type="button" class="game-tab" role="tab" data-game="memory"><span class="tab-icon" aria-hidden="true">❖</span><span data-i18n="tabMemory">Memória</span></button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+    </nav>
 
     <div class="container main-container">
         <div class="sub-container">
             <div class="game">
-                <div class="fancy-background">
-                    <span data-i18n="guessTitle">Adivinhe o personagem de Re:Zero de hoje!</span>
+                <div class="fancy-background panel daily-card">
+                    <h1 class="daily-title" data-i18n="guessTitle">Adivinhe o personagem de Re:Zero de hoje!</h1>
+                    <div class="daily-divider" aria-hidden="true"><span>✦</span></div>
                     <div id="yesterday-row" class="yesterday-row" style="display: none;">
-                        <span class="yesterday-label" data-i18n="yesterday">Personagem de ontem:</span>
+                        <span class="yesterday-label" data-i18n="yesterday">Personagem de ontem</span>
                         <div class="yesterday-content">
-                            <img id="yesterday-img" src="" alt="">
+                            <span class="yesterday-avatar"><img id="yesterday-img" src="" alt=""></span>
                             <span id="yesterday-name"></span>
                         </div>
                     </div>
-                    <div id="yesterday-row" class="yesterday-row" style="display: none;">
-                        <span class="yesterday-label" data-i18n="yesterday">Personagem de ontem:</span>
-                        <div class="yesterday-content">
-                            <img id="yesterday-img" src="" alt="">
-                            <span id="yesterday-name"></span>
-                        </div>
-                    </div>
-                    <div id="char-count" style="color: white; text-align: center; margin-top: 10px;"></div>
+                    <div id="char-count" class="char-count"></div>
                 </div>
             </div>
 
-            <div class="hint-section mb-3">
-                <button id="btn-hint" class="hint-button" data-i18n="revealHint" style="display: none;">Revelar Dica</button>
-                <div id="hint-display" class="hint-text" style="display: none;"></div>
-            </div>
+            <!-- Clássico -->
+            <section id="view-classic" class="game-view">
+                <div class="hint-section mb-3">
+                    <button id="btn-hint" type="button" class="hint-button locked" style="display: none;" disabled><span class="hint-btn-icon" aria-hidden="true"></span><span class="hint-btn-label">Revelar dica</span><span class="hint-btn-step"></span></button>
+                    <div id="hint-display" class="hint-text" style="display: none;" aria-live="polite"></div>
+                </div>
 
-            <div class="answers">
-                <div class="guessbox">
+                <div class="answers">
+                    <div class="guessbox">
+                        <div class="content">
+                            <div class="search">
+                                <input type="text" placeholder="Carregando Wiki..." autocomplete="off" spellcheck="false" disabled>
+                            </div>
+                            <div class="options"></div>
+                        </div>
+                    </div>
+
+                    <div class="guessed-answers">
+                        <div class="guessed-answers-header">
+                            <div class="square-container">
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colCharacter">Personagem</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colGender">Gênero</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colRace">Raça</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colHeight">Altura</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colStatus">Status</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colAge">Idade</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colAffiliation">Afiliação</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colAffinity">Afinidade</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colProtection">Proteção</div><hr></div>
+                                <div class="square square-header-tile"><div class="square-content" data-i18n="colAuthority">Autoridade</div><hr></div>
+                            </div>
+                        </div>
+                        <div class="user-answer"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Revelação -->
+            <section id="view-reveal" class="game-view" hidden>
+                <div class="panel mode-panel">
+                    <h2 class="mode-title" data-i18n="revealTitle">Quem está na imagem?</h2>
+                    <p id="reveal-sub" class="mode-sub"></p>
+                    <div class="stat-row">
+                        <div class="stat"><span class="stat-label" data-i18n="attemptsLeft">Chances</span><span id="reveal-hearts" class="hearts"></span></div>
+                        <div class="stat"><span class="stat-label" data-i18n="streak">Sequência</span><span id="reveal-streak" class="stat-value">0</span></div>
+                        <div class="stat"><span class="stat-label" data-i18n="bestStreak">Recorde</span><span id="reveal-best" class="stat-value">0</span></div>
+                    </div>
+                </div>
+                <div class="reveal-frame">
+                    <img id="reveal-img" alt="" draggable="false">
+                    <div class="reveal-answer"></div>
+                </div>
+                <div class="guessbox reveal-guessbox">
                     <div class="content">
                         <div class="search">
-                            <input type="text" placeholder="Carregando Wiki..." disabled>
+                            <input type="text" autocomplete="off" spellcheck="false" placeholder="Digite o nome aqui..." disabled>
                         </div>
                         <div class="options"></div>
                     </div>
                 </div>
+                <div class="reveal-actions">
+                    <button id="reveal-giveup" type="button" class="ghost-button" data-i18n="giveUp">Desistir</button>
+                    <button id="reveal-next" type="button" class="hint-button" data-i18n="next" hidden>Próximo</button>
+                </div>
+                <div class="reveal-misses" aria-live="polite"></div>
+            </section>
 
-                <div class="guessed-answers">
-                    <div class="guessed-answers-header">
-                        <div class="square-container">
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colCharacter">Personagem</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colGender">Gênero</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colRace">Raça</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colHeight">Altura</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colStatus">Status</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colAge">Idade</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colAffiliation">Afiliação</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colAffinity">Afinidade</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colProtection">Proteção</div><hr></div>
-                            <div class="square square-header-tile"><div class="square-content" data-i18n="colAuthority">Autoridade</div><hr></div>
-                        </div>
+            <!-- Memória -->
+            <section id="view-memory" class="game-view" hidden>
+                <div class="panel mode-panel">
+                    <h2 class="mode-title" data-i18n="memoryTitle">Jogo da Memória</h2>
+                    <p class="mode-sub" data-i18n="memorySub">Vire as cartas de tarô e encontre os pares.</p>
+                    <div class="level-picker" role="group">
+                        <button type="button" class="level-btn" data-level="easy" data-i18n="easy">Fácil</button>
+                        <button type="button" class="level-btn" data-level="medium" data-i18n="medium">Médio</button>
+                        <button type="button" class="level-btn" data-level="hard" data-i18n="hard">Difícil</button>
                     </div>
-                    <div class="user-answer"></div>
+                    <div class="stat-row">
+                        <div class="stat"><span class="stat-label" data-i18n="moves">Jogadas</span><span id="mem-moves" class="stat-value">0</span></div>
+                        <div class="stat"><span class="stat-label" data-i18n="time">Tempo</span><span id="mem-time" class="stat-value">00:00</span></div>
+                        <div class="stat"><span class="stat-label" data-i18n="pairs">Pares</span><span id="mem-pairs" class="stat-value">0/0</span></div>
+                        <div class="stat"><span class="stat-label" data-i18n="best">Recorde</span><span id="mem-best" class="stat-value small">—</span></div>
+                    </div>
+                    <button id="mem-restart" type="button" class="hint-button" data-i18n="newGame">Novo jogo</button>
+                </div>
+                <div id="memory-board" class="memory-board"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Popups ficam fora das telas: a animação de troca de aba não pode prender o position: fixed -->
+    <div id="win-popup" class="win-screen-overlay" style="display: none;">
+        <div class="win-background">
+            <div class="win-answer">
+                <img id="win-char-img" src="" alt="Personagem">
+                <div class="win-info">
+                    <span class="win-answer-text" data-i18n="youGuessed">Você adivinhou</span>
+                    <h2 id="win-char-name" class="win-answer-name">Personagem</h2>
                 </div>
             </div>
-
-            <div id="win-popup" class="win-screen-overlay" style="display: none;">
-                <div class="win-background">
-                    <div class="win-answer">
-                        <img id="win-char-img" src="" alt="Personagem">
-                        <div class="win-info">
-                            <span class="win-answer-text" data-i18n="youGuessed">Você adivinhou</span>
-                            <h2 id="win-char-name" class="win-answer-name">Personagem</h2>
-                        </div>
-                    </div>
-                    <p class="nb-trys">Você levou <span id="try-count">0</span> tentativas</p>
-                    <div class="timer-info">
-                        <div class="timer-title" data-i18n="nextCharacter">Próximo personagem em</div>
-                        <div class="countdown">
-                            <ul>
-                                <li><span id="hours">00</span></li>
-                                <li class="separator">:</li>
-                                <li><span id="minutes">00</span></li>
-                                <li class="separator">:</li>
-                                <li><span id="seconds">00</span></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <button id="btn-close" class="hint-button mt-3" data-i18n="close" onclick="document.getElementById('win-popup').style.display='none'">Fechar</button>
+            <p class="nb-trys">Você levou <span id="try-count">0</span> tentativas</p>
+            <div class="timer-info">
+                <div class="timer-title" data-i18n="nextCharacter">Próximo personagem em</div>
+                <div class="countdown">
+                    <ul>
+                        <li><span id="hours">00</span></li>
+                        <li class="separator">:</li>
+                        <li><span id="minutes">00</span></li>
+                        <li class="separator">:</li>
+                        <li><span id="seconds">00</span></li>
+                    </ul>
                 </div>
+            </div>
+            <button id="btn-close" class="hint-button mt-3" data-i18n="close">Fechar</button>
+        </div>
+    </div>
+
+    <div id="result-popup" class="win-screen-overlay result-overlay" style="display: none;">
+        <div class="win-background result-card">
+            <div class="result-stars"></div>
+            <h2 class="result-title"></h2>
+            <p class="result-sub"></p>
+            <span class="result-badge" hidden></span>
+            <div class="result-gallery"></div>
+            <div class="result-actions">
+                <button id="result-again" type="button" class="hint-button" data-i18n="playAgain">Jogar de novo</button>
+                <button id="result-close" type="button" class="ghost-button" data-i18n="close">Fechar</button>
             </div>
         </div>
     </div>
@@ -134,10 +235,9 @@
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
             </svg>
         </a>
-        <span class="site-version">V 1.1</span>
+        <span class="site-version">V 1.2</span>
     </footer>
 
-    <script src="javascript/character_data.js"></script>
     <script type="module" src="javascript/options_logic.js"></script>
 </body>
 </html>

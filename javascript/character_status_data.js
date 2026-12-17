@@ -18,5 +18,8 @@ export const statusMap = {
     "Unknown (active)<ref group=Note>It is unclear whether or not Todd is [[Undead": "Desconhecido (Ativo)*",
     "Unknown (original self)<br>Alive (as [[Spica]])": "Desconhecido (Eu original)<br>Vivo (Como Spica)",
     "Unknown (presumably deceased)": "Desconhecido (Presumivelmente morto)",
+    "Unknown (active)": "Desconhecido (Ativo)",
+    "Deceased (body sealed in a mana crystal)": "Morto (Corpo selado em um Cristal de Mana)",
+    "Deceased (original body)<br>Unknown (original self/soul)<br>Alive (as [[Spica]])": "Morto (Corpo original)<br>Desconhecido (Eu original/Alma)<br>Vivo (Como Spica)",
     "Unknown (sealed in a mana crystal)": "Desconhecido (Selado em Cristal de mana)"
 };
